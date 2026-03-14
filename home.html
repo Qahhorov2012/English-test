@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Perfect Generation Test</title>
+<style>
+body{background:#0f172a;color:white;font-family:Arial;max-width:1000px;margin:auto;padding:20px;}
+h1{text-align:center;color:#22c55e;}
+select,button{padding:10px;margin:10px;border-radius:6px;border:none;font-size:16px;}
+button{background:#22c55e;cursor:pointer;}
+.question{background:#1e293b;padding:15px;border-radius:10px;margin-bottom:10px;}
+#result{text-align:center;font-size:22px;margin-top:20px;}
+</style>
+</head>
+<body>
+
+<h1>Perfect Generation English Test</h1>
+
+<select id="level">
+<option value="beginner">Beginner</option>
+<option value="elementary">Elementary</option>
+<option value="pre">Pre-Intermediate</option>
+<option value="intermediate">Intermediate</option>
+<option value="upper">Upper-Intermediate</option>
+</select>
+
+<button onclick="startTest()">Testni boshlash</button>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()" style="display:none;">Natijani ko‘rish</button>
+<div id="result"></div>
+
+<script>
+// Shuffle funksiyasi
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+
+// Subjects, verbs, objects
+const subjects=["I","You","He","She","We","They"];
+const verbs=["play","eat","watch","read","write","buy","open","close","visit","see","take","make"];
+const objects=["football","TV","books","homework","music","dinner","coffee","car","door","English"];
+
+// 10 mavzu har level uchun
+const levelTopics={
+    beginner:["To be","Present Simple","Present Continuous","Daily Routine","Questions","Simple Sentences","Numbers","Colors","Time","Family"],
+    elementary:["Past Simple","Past Continuous","Frequency","Adverbs","Questions","Simple Sentences","Prepositions","Daily Routine","Colors","Weather"],
+    pre:["Present Perfect","Past Simple","Present Continuous","Adverbs","Questions","Simple Sentences","Daily Routine","Travel","Hobbies","Food"],
+    intermediate:["Conditionals","Modal Verbs","Reported Speech","Passive Voice","Future Forms","Relative Clauses","Phrasal Verbs","Expressions","Grammar Review","Listening"],
+    upper:["Passive Voice","Future Perfect","Advanced Conditionals","Reported Speech","Phrasal Verbs","Idioms","Grammar Review","Advanced Vocabulary","Reading Comprehension","Writing"]
+};
+
+function generateQuestions(level){
+    let questions=[];
+    let topics=levelTopics[level];
+    for(let t=0;t<topics.length;t++){
+        for(let i=0;i<30;i++){ // har mavzudan 30 ta savol → 10*30=300
+            let s=subjects[i%subjects.length];
+            let v=verbs[i%verbs.length];
+            let o=objects[i%objects.length];
+            switch(level){
+                case "beginner":
+                    questions.push({q:`[${topics[t]}] ${s} ___ ${v} ${o}.`, o:["do","does","did","doing"], a:(s=="He"||s=="She")?"does":"do"});
+                    break;
+                case "elementary":
+                    questions.push({q:`[${topics[t]}] ${s} ___ ${v} ${o} yesterday.`, o:[v,v+"ed",v+"ing",v+"s"], a:v+"ed"});
+                    break;
+                case "pre":
+                    questions.push({q:`[${topics[t]}] ${s} ___ already ${v}ed ${o}.`, o:["have","has","had","having"], a:(s=="He"||s=="She")?"has":"have"});
+                    break;
+                case "intermediate":
+                    questions.push({q:`[${topics[t]}] If ${s.toLowerCase()} ___ time, ${s.toLowerCase()} would ${v} ${o}.`, o:["have","had","has","having"], a:"had"});
+                    break;
+                case "upper":
+                    questions.push({q:`[${topics[t]}] The ${o} ___ yesterday.`, o:[v,"was "+v+"ed",v+"ing",v+"s"], a:"was "+v+"ed"});
+                    break;
+            }
+        }
+    }
+    return shuffle(questions).slice(0,300);
+}
+
+let current=[];
+let currentLevel="";
+
+function startTest(){
+    currentLevel=document.getElementById("level").value;
+    current=generateQuestions(currentLevel);
+    let quiz=document.getElementById("quiz");
+    quiz.innerHTML="";
+    current.forEach((q,i)=>{
+        quiz.innerHTML+=`<div class="question">
+<p>${i+1}. ${q.q}</p>
+<label><input type="radio" name="q${i}" value="${q.o[0]}"> ${q.o[0]}</label><br>
+<label><input type="radio" name="q${i}" value="${q.o[1]}"> ${q.o[1]}</label><br>
+<label><input type="radio" name="q${i}" value="${q.o[2]}"> ${q.o[2]}</label><br>
+<label><input type="radio" name="q${i}" value="${q.o[3]}"> ${q.o[3]}</label>
+</div>`;
+    });
+    document.getElementById("finish").style.display="inline-block";
+    document.getElementById("result").innerHTML="";
+}
+
+function finishTest(){
+    let score=0;
+    current.forEach((q,i)=>{
+        let opts=document.getElementsByName("q"+i);
+        opts.forEach(o=>{if(o.checked && o.value==q.a) score++;});
+    });
+    let result=document.getElementById("result");
+    if(score>=255){
+        result.innerHTML=`Ball: ${score} / 300<br>🎉 Siz keyingi levelga o'tishingiz mumkin!`;
+    } else {
+        result.innerHTML=`Ball: ${score} / 300<br>❌ Siz keyingi levelga o‘tolmaysiz.<br>
+        <button onclick="startTest()">Testni qayta yechish</button>`;
+    }
+}
+</script>
+</body>
+</html>
